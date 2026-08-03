@@ -48,7 +48,7 @@ banner = siteConfig.banner.src;
 const enableBanner = siteConfig.banner.enable;
 
 let pageTitle: string;
-if (title && siteConfig.title) {
+if (title && siteConfig.title && title !== siteConfig.title) {
 	pageTitle = `${title} - ${siteConfig.title}`;
 } else if (title) {
 	pageTitle = title;
@@ -74,6 +74,29 @@ const bannerOffsetByPosition = {
 };
 const bannerOffset =
 	bannerOffsetByPosition[siteConfig.banner.position || "center"];
+
+const canonicalUrl = Astro.url.href;
+const personSchema = {
+	"@context": "https://schema.org",
+	"@type": "Person",
+	name: profileConfig.name,
+	url: new URL("/", Astro.url).href,
+	jobTitle: "Machine Learning Engineer",
+	alumniOf: {
+		"@type": "CollegeOrUniversity",
+		name: "Sharif University of Technology",
+	},
+	sameAs: profileConfig.links
+		.map((link) => link.url)
+		.filter((link) => /^https?:\/\//.test(link)),
+};
+
+const websiteSchema = {
+	"@context": "https://schema.org",
+	"@type": "WebSite",
+	name: siteConfig.title,
+	url: new URL("/", Astro.url).href,
+};
 ---
 
 <!DOCTYPE html>
@@ -87,6 +110,8 @@ const bannerOffset =
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
 		<meta name="author" content={profileConfig.name}>
+		<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+		<link rel="canonical" href={canonicalUrl}>
 
 		<meta property="og:site_name" content={siteConfig.title}>
 		<meta property="og:url" content={Astro.url}>
@@ -102,6 +127,8 @@ const bannerOffset =
 		<meta property="twitter:url" content={Astro.url}>
 		<meta name="twitter:title" content={pageTitle}>
 		<meta name="twitter:description" content={description || pageTitle}>
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
 
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
@@ -140,6 +167,66 @@ const bannerOffset =
 			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
 			offset = offset - offset % 4;
 			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+		</script>
+		<script is:inline>
+			const smoothDetailsSelector = 'details[data-smooth-details]';
+
+			document.addEventListener('click', (event) => {
+				const target = event.target;
+				if (!(target instanceof Element)) return;
+
+				const summary = target.closest('summary');
+				const details = summary?.closest(smoothDetailsSelector);
+				if (!(details instanceof HTMLDetailsElement) || summary?.parentElement !== details) return;
+
+				event.preventDefault();
+				const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				const currentState = details.dataset.smoothState ?? (details.open ? 'open' : 'closed');
+				const isOpening = currentState !== 'open';
+				details.dataset.smoothState = isOpening ? 'open' : 'closed';
+				const startHeight = details.getBoundingClientRect().height;
+				if (typeof details._smoothDetailsCleanup === 'function') {
+					details._smoothDetailsCleanup();
+				}
+				details.getAnimations().forEach((animation) => animation.cancel());
+				details.style.height = `${startHeight}px`;
+				details.style.overflow = 'hidden';
+
+				let endHeight;
+				if (isOpening) {
+					details.open = true;
+					details.style.height = 'auto';
+					endHeight = details.getBoundingClientRect().height;
+					details.style.height = `${startHeight}px`;
+				} else {
+					endHeight = summary.getBoundingClientRect().height;
+				}
+
+				if (reducedMotion) {
+					details.open = isOpening;
+					details.style.height = '';
+					details.style.overflow = '';
+					return;
+				}
+
+				requestAnimationFrame(() => {
+					details.style.height = `${endHeight}px`;
+				});
+
+				const onTransitionEnd = (transitionEvent) => {
+					if (transitionEvent.propertyName !== 'height') return;
+					if (!isOpening) details.open = false;
+					details.style.height = '';
+					details.style.overflow = '';
+					details.removeEventListener('transitionend', onTransitionEnd);
+					details._smoothDetailsCleanup = undefined;
+				};
+				details._smoothDetailsCleanup = () => {
+					details.removeEventListener('transitionend', onTransitionEnd);
+					details._smoothDetailsCleanup = undefined;
+				};
+				details.addEventListener('transitionend', onTransitionEnd);
+			});
 		</script>
 		<style define:vars={{
 			configHue,

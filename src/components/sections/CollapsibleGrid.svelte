@@ -35,7 +35,7 @@ const hiddenCount = $derived(items.length - initialCount);
           <div class="mb-4"></div>
         {/if}
         <div class="flex flex-wrap items-center gap-2">
-          <details class="group/details transition-all duration-300">
+          <details data-smooth-details class="group/details">
             <summary class="text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer list-none flex items-center gap-2 select-none">
               <span class="w-6 h-6 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center group-hover/details:border-[var(--primary)] group-hover/details:bg-[var(--primary)]/10 transition-all duration-200" title="Toggle description">
                 <svg class="w-3.5 h-3.5 transition-transform group-open/details:rotate-90 text-neutral-500 dark:text-neutral-400 group-hover/details:text-[var(--primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

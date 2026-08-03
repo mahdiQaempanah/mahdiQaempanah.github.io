@@ -140,19 +140,16 @@
     height: var(--collapsedHeight);
 }
 
-/* Smooth details expand/collapse animation */
-details {
-  overflow: hidden;
+/* The height is animated by the delegated handler in Layout.astro. */
+details[data-smooth-details] {
+    overflow: hidden;
+    transition: height 350ms ease;
 }
-details .details-content {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: max-height 0.35s ease-in-out, opacity 0.3s ease-in-out;
-}
-details[open] .details-content {
-  max-height: 500px;
-  opacity: 1;
+
+@media (prefers-reduced-motion: reduce) {
+    details[data-smooth-details] {
+        transition: none;
+    }
 }
 
 .custom-md spoiler {
