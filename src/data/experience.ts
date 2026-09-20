@@ -193,8 +193,8 @@ export const experience: ExperienceData = {
 			role: "Olympiad in Artificial Intelligence Teacher",
 			company: "Allameh Helli 10 High School",
 			location: "Tehran, Iran",
-			startDate: "2025",
-			endDate: "Present",
+			startDate: "December 2025",
+			endDate: "June 2026",
 			description:
 				"Teaching Artificial Intelligence Olympiad topics to high school students and mentoring them in machine learning, mathematics, algorithms, and competition-oriented problem solving.",
 			highlights: [
